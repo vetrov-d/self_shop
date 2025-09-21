@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Добавить товар</title>
+</head>
+<body>
+    <div class="container mt-4">
+        <h1>Добавить новый товар</h1>
+        
+        {% if error %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ error }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endif %}
+        
+        <div class="mb-3">
+            <a href="/catalog" class="btn btn-secondary">← Назад к каталогу</a>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                <form method="post" action="/add-product">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Название товара *</label>
+                                <input type="text" class="form-control" id="name" name="name" 
+                                       value="{{ form_data.name if form_data else '' }}" 
+                                       required minlength="1" maxlength="100">
+                                <div class="form-text">Обязательное поле, от 1 до 100 символов</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="price" class="form-label">Цена *</label>
+                                <input type="number" class="form-control" id="price" name="price" 
+                                       value="{{ form_data.price if form_data else '' }}" 
+                                       step="0.01" min="0.01" max="1000000" required>
+                                <div class="form-text">Цена должна быть больше 0</div>
+                            </div>
+                            
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="category_id" class="form-label">Категория *</label>
+                                <input type="text" class="form-control" id="category_id" name="category_id" 
+                                       value="{{ form_data.category_id if form_data else '' }}" 
+                                       required minlength="1" maxlength="50">
+                                <div class="form-text">Например: electronics, books, clothing</div>
+                            </div>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Описание *</label>
+                        <textarea class="form-control" id="description" name="description" 
+                                  rows="4" required minlength="10" maxlength="1000">{{ form_data.description if form_data else '' }}</textarea>
+                        <div class="form-text">От 10 до 1000 символов</div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success">Добавить товар</button>
+                    <a href="/catalog" class="btn btn-secondary">Отмена</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

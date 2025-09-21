@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактировать товар - {{ product.name }}</title>
+    <style>
+        .product-image {
+            max-width: 300px;
+            max-height: 300px;
+            object-fit: contain;
+        }
+        .image-preview {
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+        .form-label {
+            font-weight: 500;
+        }
+        .required-field::after {
+            content: " *";
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <script>
+      // Функция для удаления товара через AJAX
+      async function deleteProduct(productId, productName) {
+         if (!confirm(`Вы уверены, что хотите удалить товар "${productName}"?`)) {
+            return;
+         }
+    
+        try {
+             const response = await fetch(`/delete-product/${productId}`, {
+               method: 'POST',
+               headers: {
+                'Content-Type': 'application/json',
+               },
+            });
+        
+            if (response.ok) {
+              // Перезагружаем страницу после успешного удаления
+              location.reload();
+            } else {
+               alert('Ошибка при удалении товара');
+            }
+          } catch (error) {
+           alert('Ошибка при удалении товара: ' + error);
+          }
+        }
+    </script>
+
+
+        <!-- Заголовок -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="bi bi-pencil-square text-primary"></i>
+                Редактировать товар
+            </h1>
+            <a href="/catalog" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Назад к каталогу
+            </a>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle"></i>
+            <strong>Ошибка:</strong> {{ error }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endif %}
+
+        <!-- Карточка товара -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-light">
+                <h5 class="card-title mb-0">ID: {{ product.id }} - {{ product.name }}</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="/edit-product/{{ product.id }}">
+                    <div class="row">
+                        <!-- Левая колонка - основная информация -->
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="name" class="form-label required-field">Название товара</label>
+                                <input type="text" class="form-control" id="name" name="name" 
+                                       value="{{ product.name }}" required minlength="1" maxlength="100"
+                                       placeholder="Введите название товара">
+                                <div class="form-text">Обязательное поле, от 1 до 100 символов</div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="price" class="form-label required-field">Цена (руб.)</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="price" name="price" 
+                                                   value="{{ product.price }}" step="0.01" min="0.01" max="1000000" 
+                                                   required placeholder="0.00">
+                                            <span class="input-group-text">₽</span>
+                                        </div>
+                                        <div class="form-text">Цена должна быть больше 0</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="category_id" class="form-label required-field">Категория</label>
+                                <input type="text" class="form-control" id="category_id" name="category_id" 
+                                       value="{{ product.category_id }}" required minlength="1" maxlength="50"
+                                       placeholder="Например: electronics, books, clothing">
+                                <div class="form-text">Укажите категорию товара</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Описание -->
+                    <div class="mb-4">
+                        <label for="description" class="form-label required-field">Описание товара</label>
+                        <textarea class="form-control" id="description" name="description" 
+                                  rows="5" required minlength="10" maxlength="1000"
+                                  placeholder="Подробное описание товара...">{{ product.description }}</textarea>
+                        <div class="form-text">
+                            <span id="charCount">0</span> / 1000 символов (минимум 10)
+                        </div>
+                    </div>
+
+                    <!-- Кнопки действий -->
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Сохранить изменения
+                        </button>
+                        <a href="/catalog" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Отмена
+                        </a>
+                        <button type="button" class="btn btn-danger btn-sm delete-btn"
+                                onclick="deleteProduct({{ product.id }}, '{{ product.name }}')">
+                            <i class="bi bi-trash"></i> Удалить
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
